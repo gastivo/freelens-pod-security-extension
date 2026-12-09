@@ -12,10 +12,10 @@ Requires Freelens >= 2.0.0. Open Freelens and go to Extensions (`ctrl`+`shift`+`
 
 Each [release](https://github.com/gastivo/freelens-pod-security-extension/releases) has the extension as `gastivo-freelens-pod-security-extension-<version>.tgz`, with its checksum in `gastivo-freelens-pod-security-extension-<version>.tgz.sha256`.
 
-- Enter the URL of the `.tgz` asset and press Install. Freelens downloads the `.tgz.sha256` next to it and checks the tarball against it. For v0.2.0:
+- Enter the URL of the `.tgz` asset and press Install. Freelens downloads the `.tgz.sha256` next to it and checks the tarball against it. For v0.2.1:
 
   ```text
-  https://github.com/gastivo/freelens-pod-security-extension/releases/download/v0.2.0/gastivo-freelens-pod-security-extension-0.2.0.tgz
+  https://github.com/gastivo/freelens-pod-security-extension/releases/download/v0.2.1/gastivo-freelens-pod-security-extension-0.2.1.tgz
   ```
 
   Use the asset URL, not the URL of the repository or of the release page: Freelens expects a tarball and fails with `invalid extension bundle, package.json not found` on a web page.
