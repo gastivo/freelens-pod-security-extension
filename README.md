@@ -1,0 +1,70 @@
+# freelens-pod-security-extension
+
+A [Freelens](https://freelens.app) extension that adds a **Security** section to the Pod details drawer. It shows at a glance whether a Pod follows common security best practices, and whether its namespace enforces Pod Security Admission (PSA).
+
+All checks run in the UI against the Pod and Namespace objects Freelens already loaded. No extra API calls, no cluster-side components.
+
+## Views
+
+- **Pod details drawer**: shield and score, every check with its result.
+- **Namespace details drawer**: PSA label status.
+- **Sidebar > Pod Security > Pods**: all Pods with shield, score and missing checks. Sortable and searchable.
+- **Sidebar > Pod Security > Namespaces**: PSA `enforce`, `audit` and `warn` level (and pinned version) per namespace.
+
+## Checks
+
+Per Pod / namespace:
+
+- Namespace has a `pod-security.kubernetes.io/enforce` label (`baseline` or `restricted`)
+- No `hostNetwork`, `hostPID`, `hostIPC`
+- No `hostPath` volumes
+- `automountServiceAccountToken: false`
+
+Per container (init containers included):
+
+- Runs as non-root (`runAsNonRoot` or `runAsUser` > 0, Pod- or container-level)
+- `allowPrivilegeEscalation: false`
+- Not `privileged`
+- `capabilities.drop` contains `ALL`
+- `seccompProfile` is `RuntimeDefault` or `Localhost`
+- `readOnlyRootFilesystem: true`
+- CPU request, memory request and memory limit are set
+- Image is pinned (not `:latest`, not untagged)
+
+The checks are a pragmatic baseline for most applications, not a full compliance scanner. Adjust them in [`src/renderer/security/checks.ts`](src/renderer/security/checks.ts).
+
+## Ignoring checks
+
+Same annotation as [Radar](https://github.com/skyhook-io/radar): `radarhq.io/ignore-checks` with comma-separated check IDs, on the Pod, its owners (ReplicaSet, Deployment, StatefulSet, DaemonSet, Job, CronJob) or the Namespace.
+
+```sh
+kubectl annotate namespace batch-jobs radarhq.io/ignore-checks=readOnlyRootFs,seccompProfile
+```
+
+Ignored checks show as `ignored` and count neither as failed nor in the score. IDs equal Radar's where Radar has the check: `hostNetwork`, `hostPID`, `hostIPC`, `sensitiveHostPath`, `automountServiceAccountToken`, `runAsRoot`, `privilegeEscalation`, `privileged`, `readOnlyRootFs`, `cpuRequestMissing`, `memoryRequestMissing`, `memoryLimitMissing`, `imageTagLatest`. Extension-only: `psaEnforce`, `dropAllCapabilities`, `seccompProfile`.
+
+## Install
+
+Requires Freelens >= 2.0.0.
+
+Build and pack locally, then install the `.tgz` in Freelens under _Extensions_:
+
+```sh
+pnpm install
+pnpm build && pnpm pack
+```
+
+## Development
+
+```sh
+pnpm dev          # watch build
+pnpm test         # unit tests
+pnpm type:check
+pnpm lint
+```
+
+Based on the [Freelens example extension](https://github.com/freelensapp/freelens-example-extension).
+
+## License
+
+[MIT](LICENSE)
