@@ -1,8 +1,8 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import { useEffect } from "react";
-import { Shield } from "../icons/shield";
-import { type Check, PSA_LABEL, psaOf } from "./checks";
+import { PsaShield, Shield } from "../icons/shield";
+import { type Check, PSA_LABEL, psaOf, psaState } from "./checks";
 import { checkPodInCluster, loadContext } from "./context";
 
 const {
@@ -32,7 +32,7 @@ export const SecurityDetails = MobxReact.observer(
     return (
       <>
         <DrawerTitle>
-          <Shield ok={failed === 0} size={22} /> {`Security (${passed}/${total})`}
+          <Shield tone={failed === 0 ? "ok" : "warning"} size={22} /> {`Security (${passed}/${total})`}
         </DrawerTitle>
         {failed > 0 && <DrawerItem name="Missing">{failed} check(s)</DrawerItem>}
         {pod.map((c) => (
@@ -55,11 +55,10 @@ export const NamespaceSecurityDetails = ({
   object,
 }: Renderer.Component.KubeObjectDetailsProps<Renderer.K8sApi.Namespace>) => {
   const level = psaOf(object);
-  const ok = level === "restricted" || level === "baseline";
   return (
     <>
       <DrawerTitle>
-        <Shield ok={ok} size={22} /> Pod Security Admission
+        <PsaShield state={psaState(object)} size={22} /> Pod Security Admission
       </DrawerTitle>
       <DrawerItem name={PSA_LABEL}>{level ?? "not set"}</DrawerItem>
     </>

@@ -2,8 +2,8 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import { isHidden } from "../../common/hidden-namespaces";
 import { PreferencesStore } from "../../common/store";
-import { Shield } from "../icons/shield";
-import { psaModes } from "../security/checks";
+import { PsaShield } from "../icons/shield";
+import { psaModes, psaState } from "../security/checks";
 
 const {
   Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
@@ -11,8 +11,6 @@ const {
 } = Renderer;
 
 type Namespace = Renderer.K8sApi.Namespace;
-
-const isEnforced = (ns: Namespace) => ["restricted", "baseline"].some((l) => psaModes(ns).enforce?.startsWith(l));
 
 export const NamespacesPage = MobxReact.observer(() => (
   <KubeObjectListLayout<Namespace, Renderer.K8sApi.NamespaceApi>
@@ -43,7 +41,7 @@ export const NamespacesPage = MobxReact.observer(() => (
     renderTableContents={(ns: Namespace) => {
       const m = psaModes(ns);
       return [
-        <Shield key="s" ok={isEnforced(ns)} title={isEnforced(ns) ? "PSA enforced" : "PSA not enforced"} />,
+        <PsaShield key="s" state={psaState(ns)} />,
         <WithTooltip key="n">{ns.getName()}</WithTooltip>,
         m.enforce ?? "-",
         m.audit ?? "-",

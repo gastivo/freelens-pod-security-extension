@@ -47,7 +47,7 @@ export const PodsPage = MobxReact.observer(() => (
       return [
         <Shield
           key="s"
-          ok={r.passed === r.total}
+          tone={r.passed === r.total ? "ok" : "warning"}
           title={r.passed === r.total ? "All checks passed" : "Checks missing"}
         />,
         <WithTooltip key="n">{p.getName()}</WithTooltip>,

@@ -30,6 +30,26 @@ export const psaModes = (ns?: Labelled) =>
 
 export const psaOf = (ns?: Labelled) => ns?.metadata.labels?.[PSA_LABEL];
 
+export type PsaState = "restricted" | "baseline" | "privileged" | "observed" | "none";
+
+const level = (value?: string) => value?.match(/^[a-z]+/)?.[0];
+
+/**
+ * How well a namespace is protected by Pod Security Admission.
+ * - restricted / baseline: that level is enforced (the stricter one if the label is unknown)
+ * - privileged: enforce is explicitly set to the unrestricted level
+ * - observed: not enforced, but warn or audit checks a level
+ * - none: no PSA labels at all
+ */
+export function psaState(ns?: Labelled): PsaState {
+  const { enforce, audit, warn } = Object.fromEntries(
+    Object.entries(psaModes(ns)).map(([mode, value]) => [mode, level(value)]),
+  );
+  if (enforce === "restricted" || enforce === "baseline") return enforce;
+  if (enforce === "privileged") return "privileged";
+  return [audit, warn].some((l) => l === "restricted" || l === "baseline") ? "observed" : "none";
+}
+
 const isLatest = (image = "") => !image.includes("@") && (!/:[^/]+$/.test(image) || image.endsWith(":latest"));
 
 type ServiceAccount = { automountServiceAccountToken?: boolean };

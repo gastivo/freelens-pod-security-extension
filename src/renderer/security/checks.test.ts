@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPod, ignoredChecks, psaModes } from "./checks";
+import { checkPod, ignoredChecks, psaModes, psaState } from "./checks";
 
 const hardened = {
   spec: {
@@ -75,5 +75,33 @@ describe("psaModes", () => {
       },
     };
     expect(psaModes(ns)).toEqual({ enforce: "restricted (v1.30)", audit: undefined, warn: undefined });
+  });
+});
+
+describe("psaState", () => {
+  const ns = (labels: Record<string, string>) => ({
+    metadata: {
+      labels: Object.fromEntries(Object.entries(labels).map(([k, v]) => [`pod-security.kubernetes.io/${k}`, v])),
+    },
+  });
+
+  it("enforced levels", () => {
+    expect(psaState(ns({ enforce: "restricted" }))).toBe("restricted");
+    expect(psaState(ns({ enforce: "baseline", "enforce-version": "v1.30" }))).toBe("baseline");
+  });
+
+  it("enforce=privileged is orange even if warn is strict", () => {
+    expect(psaState(ns({ enforce: "privileged", warn: "restricted" }))).toBe("privileged");
+  });
+
+  it("audit or warn alone is observed, privileged there is nothing", () => {
+    expect(psaState(ns({ warn: "restricted" }))).toBe("observed");
+    expect(psaState(ns({ audit: "baseline" }))).toBe("observed");
+    expect(psaState(ns({ warn: "privileged" }))).toBe("none");
+  });
+
+  it("no labels, or no namespace", () => {
+    expect(psaState(ns({}))).toBe("none");
+    expect(psaState(undefined)).toBe("none");
   });
 });
