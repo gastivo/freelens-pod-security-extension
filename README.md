@@ -44,11 +44,11 @@ pnpm pack    # optional: creates the .tgz
 
 Shield colors in the Namespaces view and the Namespace drawer:
 
-| Color | Meaning |
-| --- | --- |
-| green | `enforce` is `baseline` or `restricted` |
+| Color  | Meaning                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------- |
+| green  | `enforce` is `baseline` or `restricted`                                                  |
 | orange | `enforce=privileged` (nothing restricted), or only `audit`/`warn` set (nothing enforced) |
-| grey | no Pod Security labels, or only `privileged` levels in `audit`/`warn` |
+| grey   | no Pod Security labels, or only `privileged` levels in `audit`/`warn`                    |
 
 In the Pods view and the Pod drawer: green when every check passes, orange otherwise.
 
