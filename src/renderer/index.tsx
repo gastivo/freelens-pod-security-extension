@@ -4,13 +4,30 @@
  */
 
 import { Renderer } from "@freelensapp/extensions";
-import { withDetailsErrorBoundary, withPageErrorBoundary } from "./components/error-boundary";
+import { PreferencesStore } from "../common/store";
+import {
+  withDetailsErrorBoundary,
+  withPageErrorBoundary,
+  withPreferenceErrorBoundary,
+} from "./components/error-boundary";
 import { ShieldMenuIcon } from "./icons/shield";
 import { NamespacesPage } from "./pages/namespaces-page";
 import { PodsPage } from "./pages/pods-page";
+import { HiddenNamespacesHint, HiddenNamespacesInput } from "./preferences/hidden-namespaces-preference";
 import { NamespaceSecurityDetails, SecurityDetails } from "./security/security-details";
 
 export default class PodSecurityRenderer extends Renderer.LensExtension {
+  async onActivate() {
+    PreferencesStore.getInstanceOrCreate().loadExtension(this);
+  }
+
+  appPreferences: Renderer.LensExtension["appPreferences"] = [
+    {
+      title: "Pod Security: hidden namespaces",
+      components: { Input: () => <HiddenNamespacesInput />, Hint: () => <HiddenNamespacesHint /> },
+    },
+  ].map((registration) => withPreferenceErrorBoundary(this, registration));
+
   kubeObjectDetailItems: Renderer.LensExtension["kubeObjectDetailItems"] = [
     Renderer.K8sApi.detailsFor(Renderer.K8sApi.Pod, { priority: 100, Details: SecurityDetails }),
     Renderer.K8sApi.detailsFor(Renderer.K8sApi.Namespace, { priority: 100, Details: NamespaceSecurityDetails }),

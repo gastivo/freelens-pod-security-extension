@@ -64,6 +64,10 @@ Per container (init containers included):
 
 The checks are a pragmatic baseline for most applications, not a full compliance scanner. Adjust them in [`src/renderer/security/checks.ts`](src/renderer/security/checks.ts).
 
+## Settings
+
+_Preferences > Pod Security: hidden namespaces_ lists namespaces to leave out of the Pods and Namespaces views, one per line. `*` matches any characters, e.g. `*-system`. Default: `kube-system`, `calico-system`, `tigera-operator`. The Pod and Namespace details drawers still work for hidden namespaces.
+
 ## Ignoring checks
 
 Same annotation as [Radar](https://github.com/skyhook-io/radar): `radarhq.io/ignore-checks` with comma-separated check IDs, on the Pod, its owners (ReplicaSet, Deployment, StatefulSet, DaemonSet, Job, CronJob) or the Namespace.

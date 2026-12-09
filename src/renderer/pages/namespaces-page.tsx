@@ -1,5 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
+import { isHidden } from "../../common/hidden-namespaces";
+import { PreferencesStore } from "../../common/store";
 import { Shield } from "../icons/shield";
 import { psaModes } from "../security/checks";
 
@@ -17,6 +19,10 @@ export const NamespacesPage = MobxReact.observer(() => (
     tableId="podSecurityNamespacesTable"
     className="PodSecurityNamespaces"
     store={namespaceStore}
+    getItems={() => {
+      const { hiddenNamespaces } = PreferencesStore.getInstance<PreferencesStore>();
+      return namespaceStore.items.filter((ns) => !isHidden(ns.getName(), hiddenNamespaces));
+    }}
     renderHeaderTitle="Pod Security: Namespaces"
     sortingCallbacks={{
       name: (ns: Namespace) => ns.getName(),
