@@ -30,6 +30,9 @@ updates:
       - dependency-name: mobx-react
       - dependency-name: "@types/react"
       - dependency-name: "@types/react-dom"
+      # Types of the Node.js the extension runs on (engines.node, .nvmrc), as in Freelens.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         patterns: ["*"]
