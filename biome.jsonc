@@ -1,6 +1,4 @@
 {
-  // Ignore mismatch for Biome version to make Renovate updates without error
-  // trunk-ignore(biome/deserialize)
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "assist": {
     "actions": {
@@ -26,18 +24,12 @@
     }
   },
   "files": {
-    // The Kubernetes manifests keep their sequences unindented, which Biome
-    // cannot do, so yamlfmt formats them with the .yamlfmt.yaml of their
-    // directory. pnpm writes its own lockfile and workspace file, and Trunk
-    // rewrites its own .trunk/trunk.yaml on every trunk upgrade.
+    // pnpm writes its own lockfile and workspace file.
     "includes": [
       "**",
-      "!**/.trunk/**",
       "!**/build/**",
       "!**/dist/**",
       "**/build/*.{js,cjs,mjs}",
-      "!**/examples/**",
-      "!**/integration/fixtures/**",
       "!**/pnpm-lock.yaml",
       "!**/pnpm-workspace.yaml"
     ]
