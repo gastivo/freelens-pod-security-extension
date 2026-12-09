@@ -4,6 +4,31 @@ A [Freelens](https://freelens.app) extension that adds a **Security** section to
 
 All checks run in the UI against the Pod and Namespace objects Freelens already loaded. No extra API calls, no cluster-side components.
 
+## Install
+
+Requires Freelens >= 2.0.0. Open Freelens and go to Extensions (`ctrl`+`shift`+`E` or `cmd`+`shift`+`E`). The field at the top takes the URL of a tarball, or the path to a tarball or a directory.
+
+### From a release tarball
+
+Each [release](https://github.com/gastivo/freelens-pod-security-extension/releases) has the extension as `gastivo-freelens-pod-security-extension-<version>.tgz`, with its checksum in `gastivo-freelens-pod-security-extension-<version>.tgz.sha256`.
+
+- Enter the URL of the `.tgz` asset and press Install. Freelens downloads the `.tgz.sha256` next to it and checks the tarball against it.
+- Or download both files into one directory and enter the path to the `.tgz`, or drop the `.tgz` on the Freelens window.
+
+### From a directory
+
+Build the extension (see below), then enter the path to your checkout, the directory with `package.json`, and press Install. Freelens runs the extension from `dist/` and lists it as unverified.
+
+## Build from the source
+
+Needs the Node.js version in `.nvmrc` and [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+pnpm build
+pnpm pack    # optional: creates the .tgz
+```
+
 ## Views
 
 - **Pod details drawer**: shield and score, every check with its result.
@@ -42,17 +67,6 @@ kubectl annotate namespace batch-jobs radarhq.io/ignore-checks=readOnlyRootFs,se
 ```
 
 Ignored checks show as `ignored` and count neither as failed nor in the score. IDs equal Radar's where Radar has the check: `hostNetwork`, `hostPID`, `hostIPC`, `sensitiveHostPath`, `automountServiceAccountToken`, `runAsRoot`, `privilegeEscalation`, `privileged`, `readOnlyRootFs`, `cpuRequestMissing`, `memoryRequestMissing`, `memoryLimitMissing`, `imageTagLatest`. Extension-only: `psaEnforce`, `dropAllCapabilities`, `seccompProfile`.
-
-## Install
-
-Requires Freelens >= 2.0.0.
-
-Build and pack locally, then install the `.tgz` in Freelens under _Extensions_:
-
-```sh
-pnpm install
-pnpm build && pnpm pack
-```
 
 ## Development
 
