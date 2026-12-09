@@ -1,0 +1,35 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # pnpm refuses versions younger than its minimumReleaseAge (1 day).
+    cooldown:
+      default-days: 2
+    # The host (Freelens) provides these at runtime, and strictPeerDependencies
+    # fails the install when they leave the range of @freelensapp/extensions.
+    # They move with a Freelens release, not on their own.
+    ignore:
+      - dependency-name: "@freelensapp/extensions"
+      - dependency-name: electron
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: mobx
+      - dependency-name: mobx-react
+      - dependency-name: "@types/react"
+      - dependency-name: "@types/react-dom"
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
