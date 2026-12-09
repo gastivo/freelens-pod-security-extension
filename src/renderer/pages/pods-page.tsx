@@ -1,0 +1,54 @@
+import { Renderer } from "@freelensapp/extensions";
+import * as MobxReact from "mobx-react";
+import { Shield } from "../icons/shield";
+import { checkPodInCluster, contextStores } from "../security/context";
+
+const {
+  Component: { KubeObjectListLayout, LinkToNamespace, WithTooltip },
+  K8sApi: { podsStore },
+} = Renderer;
+
+type Pod = Renderer.K8sApi.Pod;
+
+const result = checkPodInCluster;
+const missing = (pod: Pod) => {
+  const r = result(pod);
+  return [...r.pod, ...r.containers.flatMap((c) => c.checks)].filter((c) => !c.ok && !c.ignored).map((c) => c.name);
+};
+
+export const PodsPage = MobxReact.observer(() => (
+  <KubeObjectListLayout<Pod, Renderer.K8sApi.PodApi>
+    tableId="podSecurityTable"
+    className="PodSecurity"
+    store={podsStore}
+    dependentStores={contextStores}
+    renderHeaderTitle="Pod Security: Pods"
+    sortingCallbacks={{
+      name: (p: Pod) => p.getName(),
+      namespace: (p: Pod) => p.getNs(),
+      score: (p: Pod) => result(p).passed / result(p).total,
+    }}
+    searchFilters={[(p: Pod) => [p.getName(), ...missing(p)]]}
+    renderTableHeader={[
+      { title: "", className: "shield" },
+      { title: "Name", sortBy: "name" },
+      { title: "Namespace", sortBy: "namespace" },
+      { title: "Score", sortBy: "score" },
+      { title: "Missing" },
+    ]}
+    renderTableContents={(p: Pod) => {
+      const r = result(p);
+      return [
+        <Shield
+          key="s"
+          ok={r.passed === r.total}
+          title={r.passed === r.total ? "All checks passed" : "Checks missing"}
+        />,
+        <WithTooltip key="n">{p.getName()}</WithTooltip>,
+        <LinkToNamespace key="ns" namespace={p.getNs()} />,
+        `${r.passed}/${r.total}`,
+        <WithTooltip key="m">{missing(p).join(", ")}</WithTooltip>,
+      ];
+    }}
+  />
+));
