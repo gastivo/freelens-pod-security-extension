@@ -1,4 +1,5 @@
 import { Renderer } from "@freelensapp/extensions";
+import { PreferencesStore } from "../../common/store";
 import { checkPod, ignoredChecks } from "./checks";
 
 const {
@@ -57,7 +58,9 @@ export function checkPodInCluster(pod: Pod) {
   const namespace = pod.getNs() ?? "";
   const ns = namespaceStore.getByName(namespace);
   const sa = serviceAccountsStore.getByName(pod.getServiceAccountName() || "default", namespace);
-  const ignored = ignoredChecks([...ownerChain(pod), ns]);
+  const ignored = PreferencesStore.getInstance<PreferencesStore>().respectRadarAnnotations
+    ? ignoredChecks([...ownerChain(pod), ns])
+    : undefined;
   return checkPod(pod, ns?.metadata.labels?.["pod-security.kubernetes.io/enforce"], sa, ignored);
 }
 
