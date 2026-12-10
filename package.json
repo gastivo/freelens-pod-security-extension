@@ -1,6 +1,6 @@
 {
   "name": "@gastivo/freelens-pod-security-extension",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Freelens extension that shows whether a Pod meets common security best practices",
   "repository": {
     "type": "git",
