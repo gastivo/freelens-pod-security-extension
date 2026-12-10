@@ -14,6 +14,7 @@ import { ShieldMenuIcon } from "./icons/shield";
 import { NamespacesPage } from "./pages/namespaces-page";
 import { PodsPage } from "./pages/pods-page";
 import { HiddenNamespacesHint, HiddenNamespacesInput } from "./preferences/hidden-namespaces-preference";
+import { RadarAnnotationsHint, RadarAnnotationsSwitch } from "./preferences/radar-annotations-preference";
 import { NamespaceSecurityDetails, SecurityDetails } from "./security/security-details";
 
 export default class PodSecurityRenderer extends Renderer.LensExtension {
@@ -25,6 +26,10 @@ export default class PodSecurityRenderer extends Renderer.LensExtension {
     {
       title: "Pod Security: hidden namespaces",
       components: { Input: () => <HiddenNamespacesInput />, Hint: () => <HiddenNamespacesHint /> },
+    },
+    {
+      title: "Pod Security: Radar annotations",
+      components: { Input: () => <RadarAnnotationsSwitch />, Hint: () => <RadarAnnotationsHint /> },
     },
   ].map((registration) => withPreferenceErrorBoundary(this, registration));
 

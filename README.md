@@ -12,10 +12,10 @@ Requires Freelens >= 2.0.0. Open Freelens and go to Extensions (`ctrl`+`shift`+`
 
 Each [release](https://github.com/gastivo/freelens-pod-security-extension/releases) has the extension as `gastivo-freelens-pod-security-extension-<version>.tgz`, with its checksum in `gastivo-freelens-pod-security-extension-<version>.tgz.sha256`.
 
-- Enter the URL of the `.tgz` asset and press Install. Freelens downloads the `.tgz.sha256` next to it and checks the tarball against it. For v0.2.1:
+- Enter the URL of the `.tgz` asset and press Install. Freelens downloads the `.tgz.sha256` next to it and checks the tarball against it. For v0.3.0:
 
   ```text
-  https://github.com/gastivo/freelens-pod-security-extension/releases/download/v0.2.1/gastivo-freelens-pod-security-extension-0.2.1.tgz
+  https://github.com/gastivo/freelens-pod-security-extension/releases/download/v0.3.0/gastivo-freelens-pod-security-extension-0.3.0.tgz
   ```
 
   Use the asset URL, not the URL of the repository or of the release page: Freelens expects a tarball and fails with `invalid extension bundle, package.json not found` on a web page.
@@ -77,6 +77,8 @@ The checks are a pragmatic baseline for most applications, not a full compliance
 ## Settings
 
 _Preferences > Pod Security: hidden namespaces_ lists namespaces to leave out of the Pods and Namespaces views, one per line. `*` matches any characters, e.g. `*-system`. Default: `kube-system`, `calico-system`, `tigera-operator`. The Pod and Namespace details drawers still work for hidden namespaces.
+
+_Preferences > Pod Security: Radar annotations_ switches `radarhq.io/ignore-checks` (see below) on or off. Default: on.
 
 ## Ignoring checks
 

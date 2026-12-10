@@ -13,10 +13,19 @@ const {
 type Pod = Renderer.K8sApi.Pod;
 
 const result = checkPodInCluster;
-const missing = (pod: Pod) => {
+const failed = (pod: Pod) => {
   const r = result(pod);
-  return [...r.pod, ...r.containers.flatMap((c) => c.checks)].filter((c) => !c.ok && !c.ignored).map((c) => c.name);
+  return [...r.pod, ...r.containers.flatMap((c) => c.checks)].filter((c) => !c.ok);
 };
+const missing = (pod: Pod) =>
+  failed(pod)
+    .filter((c) => !c.ignored)
+    .map((c) => c.name);
+// Failed checks skipped via the Radar annotation; only non-empty while the preference is on.
+const skipped = (pod: Pod) =>
+  failed(pod)
+    .filter((c) => c.ignored)
+    .map((c) => `${c.name} (skipped)`);
 
 export const PodsPage = MobxReact.observer(() => (
   <KubeObjectListLayout<Pod, Renderer.K8sApi.PodApi>
@@ -34,7 +43,7 @@ export const PodsPage = MobxReact.observer(() => (
       namespace: (p: Pod) => p.getNs(),
       score: (p: Pod) => result(p).passed / result(p).total,
     }}
-    searchFilters={[(p: Pod) => [p.getName(), ...missing(p)]]}
+    searchFilters={[(p: Pod) => [p.getName(), ...missing(p), ...skipped(p)]]}
     renderTableHeader={[
       { title: "", className: "shield" },
       { title: "Name", sortBy: "name" },
@@ -53,7 +62,7 @@ export const PodsPage = MobxReact.observer(() => (
         <WithTooltip key="n">{p.getName()}</WithTooltip>,
         <LinkToNamespace key="ns" namespace={p.getNs()} />,
         `${r.passed}/${r.total}`,
-        <WithTooltip key="m">{missing(p).join(", ")}</WithTooltip>,
+        <WithTooltip key="m">{[...missing(p), ...skipped(p)].join(", ")}</WithTooltip>,
       ];
     }}
   />
