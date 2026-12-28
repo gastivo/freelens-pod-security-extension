@@ -6,7 +6,15 @@ All checks run in the UI against the Pod and Namespace objects Freelens already 
 
 ## Install
 
-Requires Freelens >= 2.0.0. Open Freelens and go to Extensions (`ctrl`+`shift`+`E` or `cmd`+`shift`+`E`). The field at the top takes the URL of a tarball, or the path to a tarball or a directory.
+Requires Freelens >= 2.0.0. Open Freelens and go to Extensions (`ctrl`+`shift`+`E` or `cmd`+`shift`+`E`).
+
+### From the marketplace
+
+Freelens >= 2.2.0 has a Marketplace tab on the Extensions page. Search for **Pod Security** and press Install. Freelens checks the tarball against the checksum of the marketplace list, and marks the version as built from this repository.
+
+### Manually
+
+The field at the top of the Extensions page takes the URL of a tarball, or the path to a tarball or a directory.
 
 ### From a release tarball
 
